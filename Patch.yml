@@ -1,0 +1,31 @@
+---
+- name: Patch Linux servers
+  hosts: servers
+  become: true
+  tasks:
+
+    - name: Update apt package index
+      apt:
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Upgrade all packages on Debian/Ubuntu
+      apt:
+        upgrade: dist
+      when: ansible_os_family == "Debian"
+
+    - name: Update yum package index
+      yum:
+        update_cache: yes
+      when: ansible_os_family == "RedHat"
+
+    - name: Upgrade all packages on RHEL/CentOS
+      yum:
+        name: "*"
+        state: latest
+      when: ansible_os_family == "RedHat"
+
+    - name: Reboot if required
+      reboot:
+        rebootx_timeout: 600
+      when: ansible_facts['ansible_kernel'] is defined and ansible_facts['ansible_pkg_mgr'] == 'apt'
